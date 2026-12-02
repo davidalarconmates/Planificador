@@ -1,751 +1,624 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planificador de Contenidos | @davidalarcon2</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 260px); }
-    .planner-textarea { resize: none; overflow: hidden; }
-    .finder-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-    .finder-scroll::-webkit-scrollbar-track { background: #1e1e1e; }
-    .finder-scroll::-webkit-scrollbar-thumb { background: #424242; border-radius: 4px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Planificador de Contenidos | @davidalarcon2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 260px); }
+.planner-textarea { resize: none; overflow: hidden; }
+.finder-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.finder-scroll::-webkit-scrollbar-track { background: #1e1e1e; }
+.finder-scroll::-webkit-scrollbar-thumb { background: #424242; border-radius: 4px; }
+</style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen">
-  <header class="bg-white/90 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-20">
-    <div class="max-w-[1440px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-          </div>
-          <div>
-            <h1 class="font-bold text-slate-900 text-sm leading-tight">Content Studio Planner</h1>
-            <p class="text-[11px] font-medium text-indigo-600">@davidalarcon2 · Empordà Properties</p>
-          </div>
-        </div>
-
-        <!-- Selector de Sección -->
-        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-          <button id="tabPlannerBtn" onclick="switchView('planner')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition">
-            Planificador Semanal
-          </button>
-          <button id="tabFinderBtn" onclick="switchView('finder')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
-            <svg class="w-3.5 h-3.5 text-sky-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
-            Guiones (Finder)
-          </button>
-        </div>
+<header class="bg-white/90 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-20">
+<div class="max-w-[1440px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
       </div>
-
-      <div class="flex items-center gap-2">
-        <button onclick="syncFromClaude()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-2 rounded-lg border border-indigo-200/70 transition">
-          ↻ Actualizar desde Claude
-        </button>
-        <button onclick="openExportModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-          Calendario y Docs
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- VISTA 1: PLANIFICADOR SEMANAL (INTACTO) -->
-  <main id="plannerView" class="max-w-[1440px] mx-auto px-5 py-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
       <div>
-        <h2 id="weekTitle" class="text-xl font-bold text-slate-900">Semana</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Ficha completa de producción por Reel · Listo para copiar y pasar a guion</p>
-      </div>
-      <div class="inline-flex items-center bg-white border border-indigo-100 rounded-lg p-1 shadow-sm self-start">
-        <button onclick="changeWeek(-1)" class="px-2.5 py-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 rounded text-xs font-bold transition">&lt;</button>
-        <button onclick="goToday()" class="px-3 py-1 text-slate-800 hover:bg-indigo-50 hover:text-indigo-700 rounded text-xs font-semibold transition">Hoy</button>
-        <button onclick="changeWeek(1)" class="px-2.5 py-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 rounded text-xs font-bold transition">&gt;</button>
+        <h1 class="font-bold text-slate-900 text-sm leading-tight">Content Studio Planner</h1>
+        <p class="text-[11px] font-medium text-indigo-600">@davidalarcon2 · Empordà Properties</p>
       </div>
     </div>
 
-    <div id="daysGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start"></div>
-  </main>
-
-  <!-- VISTA 2: REPOSITORIO DE GUIONES ESTILO MACOS FINDER -->
-  <section id="finderView" class="hidden max-w-[1440px] mx-auto px-5 py-6">
-    <div class="rounded-2xl overflow-hidden shadow-2xl border border-[#383838] bg-[#1e1e1e] text-[#e5e5e5] flex flex-col md:flex-row min-h-[680px]">
-      
-      <!-- Sidebar Finder -->
-      <aside class="w-full md:w-56 bg-[#252526]/95 border-b md:border-b-0 md:border-r border-[#363636] p-3.5 flex flex-col justify-between select-none shrink-0">
-        <div>
-          <!-- Semáforo macOS -->
-          <div class="flex items-center gap-2 mb-5 px-1">
-            <span class="w-3 h-3 rounded-full bg-[#ff5f56] inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-[#27c93f] inline-block"></span>
-          </div>
-
-          <div class="space-y-0.5 text-[13px]">
-            <button onclick="setFinderFilter('all')" id="ff-all" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left bg-[#3a3a3c] text-white font-medium">
-              <svg class="w-4 h-4 text-[#38bdf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-              Todos los guiones
-            </button>
-            <button onclick="setFinderFilter('with-script')" id="ff-with-script" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
-              <svg class="w-4 h-4 text-[#38bdf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-              Con guion redactado
-            </button>
-          </div>
-
-          <p class="text-[11px] font-semibold text-[#8e8e93] px-2.5 mt-5 mb-1.5">Líneas Editoriales</p>
-          <div class="space-y-0.5 text-[13px]">
-            <button onclick="setFinderFilter('personal')" id="ff-personal" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
-              <svg class="w-4 h-4 text-[#38bdf8]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
-              @davidalarcon2
-            </button>
-            <button onclick="setFinderFilter('agency')" id="ff-agency" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
-              <svg class="w-4 h-4 text-[#38bdf8]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
-              Empordà Properties
-            </button>
-            <button onclick="setFinderFilter('ready')" id="ff-ready" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
-              <svg class="w-4 h-4 text-[#38bdf8]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
-              Listos para grabar
-            </button>
-          </div>
-        </div>
-
-        <div class="pt-4 border-t border-[#333333] px-1">
-          <button onclick="createNewScriptEntry()" class="w-full bg-[#323234] hover:bg-[#3e3e42] text-white text-xs font-medium py-2 px-3 rounded-lg border border-[#454549] flex items-center justify-center gap-1.5 transition">
-            <span>+ Nuevo Guion suelto</span>
-          </button>
-        </div>
-      </aside>
-
-      <!-- Panel Principal Finder -->
-      <div class="flex-1 flex flex-col bg-[#1e1e1e] min-w-0">
-        <!-- Barra superior estilo Finder -->
-        <div class="h-13 px-4 py-2.5 bg-[#2a2a2c] border-b border-[#383838] flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="inline-flex items-center bg-[#363638] rounded-full border border-[#48484a] overflow-hidden">
-              <button onclick="closeScriptEditor()" id="finderBackBtn" class="px-2.5 py-1 text-[#9a9a9e] hover:text-white disabled:opacity-35 transition" title="Volver a la lista">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-              </button>
-              <span class="w-[1px] h-4 bg-[#48484a]"></span>
-              <button disabled class="px-2.5 py-1 text-[#9a9a9e] opacity-35">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-              </button>
-            </div>
-            <h3 id="finderBreadcrumb" class="font-semibold text-[15px] text-white tracking-tight truncate">Guiones-Reels</h3>
-          </div>
-
-          <div class="flex items-center gap-2.5">
-            <!-- Iconos decorativos de vista Finder -->
-            <div class="hidden sm:inline-flex items-center bg-[#363638] rounded-full p-0.5 border border-[#48484a] text-[#b0b0b5]">
-              <span class="px-2 py-1 rounded-full bg-[#525255] text-white">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-              </span>
-            </div>
-
-            <!-- Buscador Finder -->
-            <div class="relative">
-              <svg class="w-3.5 h-3.5 text-[#8e8e93] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-              <input id="finderSearchInput" type="text" oninput="renderFinderList()" placeholder="Search"
-                class="bg-[#363638] text-xs text-white placeholder-[#8e8e93] pl-8 pr-3 py-1.5 rounded-full border border-[#48484a] focus:outline-none focus:border-sky-500 w-40 sm:w-52" />
-            </div>
-          </div>
-        </div>
-
-        <!-- SUBVISTA A: LISTA DE ARCHIVOS DE GUIONES (ESTILO FINDER) -->
-        <div id="finderListContainer" class="flex-1 overflow-x-auto finder-scroll">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-[#333333] text-[11px] font-semibold text-[#9a9a9e] select-none">
-                <th class="py-2 pl-6 pr-3 border-r border-[#2e2e30]">Name <span class="text-[9px] ml-1">⌃</span></th>
-                <th class="py-2 px-3 border-r border-[#2e2e30] w-44">Fecha Reel</th>
-                <th class="py-2 px-3 border-r border-[#2e2e30] w-32">Extensión</th>
-                <th class="py-2 px-3 w-48">Línea Editorial</th>
-              </tr>
-            </thead>
-            <tbody id="finderTableBody" class="text-[13px]"></tbody>
-          </table>
-        </div>
-
-        <!-- SUBVISTA B: EDITOR CÓMODO DEL GUION SELECCIONADO -->
-        <div id="finderEditorContainer" class="hidden flex-1 flex flex-col p-5 gap-4 bg-[#1e1e1e]">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#323234]">
-            <div>
-              <div class="flex items-center gap-2">
-                <span id="editorDateBadge" class="text-xs font-mono bg-[#2d2d30] text-sky-400 px-2.5 py-0.5 rounded border border-[#3e3e42]">26/11/2026</span>
-                <span id="editorBrandBadge" class="text-xs font-medium bg-[#2d2d30] text-emerald-400 px-2.5 py-0.5 rounded border border-[#3e3e42]">Empordà Properties</span>
-              </div>
-              <input id="editorTitleInput" type="text" oninput="saveActiveScriptMeta()"
-                class="mt-1.5 bg-transparent text-lg font-bold text-white focus:outline-none w-full max-w-2xl border-b border-transparent focus:border-sky-500"
-                placeholder="Título del vídeo..." />
-            </div>
-
-            <div class="flex items-center gap-2">
-              <div id="scriptStatsBadge" class="text-xs font-mono bg-[#2a2a2d] text-[#a1a1aa] px-3 py-1.5 rounded-lg border border-[#3a3a3d]">
-                0 palabras · ~0s
-              </div>
-              <button onclick="copyActiveScript(this)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm">
-                Copiar guion para Teleprompter
-              </button>
-              <button onclick="closeScriptEditor()" class="bg-[#323234] hover:bg-[#3f3f42] text-xs font-medium text-white px-3 py-2 rounded-lg border border-[#454549] transition">
-                Volver a lista
-              </button>
-            </div>
-          </div>
-
-          <!-- Contexto rápido de la ficha -->
-          <div id="editorContextBar" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs bg-[#252527] p-3 rounded-xl border border-[#343437] text-[#cccccc]">
-            <div><span class="text-[#8e8e93] block text-[10px] uppercase font-bold">Fuente / Referencia</span><span id="ctxSource" class="line-clamp-2">-</span></div>
-            <div><span class="text-[#8e8e93] block text-[10px] uppercase font-bold">Cifras Clave</span><span id="ctxNumbers" class="line-clamp-2">-</span></div>
-            <div><span class="text-[#8e8e93] block text-[10px] uppercase font-bold">Visual de Arranque</span><span id="ctxVisual" class="line-clamp-2">-</span></div>
-          </div>
-
-          <!-- Área grande y cómoda de escritura/pegado -->
-          <div class="flex-1 flex flex-col">
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">Texto del Guion (Guardado automático al escribir o pegar)</label>
-              <select id="editorStatusSelect" onchange="saveActiveScriptStatus(this.value)"
-                class="bg-[#2c2c2e] text-xs text-white border border-[#454549] rounded-md px-2.5 py-1 focus:outline-none">
-                <option value="Idea / Noticia">Idea / Noticia</option>
-                <option value="Guion listo">Guion listo</option>
-                <option value="Grabado">Grabado</option>
-                <option value="Editado">Editado</option>
-                <option value="Publicado">Publicado</option>
-              </select>
-            </div>
-            <textarea id="scriptTextarea" oninput="onScriptInput()"
-              placeholder="Pega aquí el guion generado o escríbelo directamente. Usa párrafos cortos separados por una línea en blanco para leerlo cómodo en el teleprompter..."
-              class="flex-1 w-full min-h-[360px] bg-[#252526] text-[#f3f4f6] text-[15px] leading-relaxed p-5 rounded-xl border border-[#38383c] focus:border-sky-500 focus:outline-none font-normal tracking-wide"></textarea>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Modal Exportación -->
-  <div id="exportModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto border border-slate-200">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-base font-bold text-slate-900">Exportar Semana a Apple Calendar y Documento</h3>
-        <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
-      </div>
-      <div class="mt-4 space-y-4">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">1. AppleScript (Eventos 19:30 - 20:00 con aviso de subida)</label>
-            <button onclick="copyText('appleScriptBox', this)" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded font-semibold">Copiar script</button>
-          </div>
-          <textarea id="appleScriptBox" rows="8" readonly class="w-full font-mono text-xs bg-slate-900 text-emerald-400 p-3 rounded-lg border border-slate-700 overflow-y-auto"></textarea>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">2. Resumen Semanal Completo (Markdown)</label>
-            <button onclick="copyText('markdownBox', this)" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded font-semibold">Copiar resumen</button>
-          </div>
-          <textarea id="markdownBox" rows="7" readonly class="w-full font-mono text-xs bg-slate-50 text-slate-800 p-3 rounded-lg border border-slate-200 overflow-y-auto"></textarea>
-        </div>
-      </div>
+    <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+      <button id="tabPlannerBtn" onclick="switchView('planner')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition">
+        Planificador Semanal
+      </button>
+      <button id="tabFinderBtn" onclick="switchView('finder')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-sky-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+        Guiones (Finder)
+      </button>
     </div>
   </div>
 
-  <script>
-    const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-    const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-    const STATES = ['Idea / Noticia', 'Guion listo', 'Grabado', 'Editado', 'Publicado'];
-    const BRANDS = [
-      'Marca personal (@davidalarcon2)',
-      'Inmobiliaria (Empordà Properties)'
-    ];
-    const DURATIONS = [
-      '45–60s (115–145 pal.)',
-      '30s (Píldora rápida)',
-      '75–90s (Desarrollo)'
-    ];
+  <div class="flex items-center gap-2">
+    <span id="cloudStatusBadge" onclick="openCloudModal()" title="Configurar sincronización GitHub Gist"
+      class="cursor-pointer text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 transition">
+      ☁️ Configurar Nube
+    </span>
+    <button onclick="pullFromCloud(true)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-2 rounded-lg border border-indigo-200/70 transition">
+      ↻ Sincronizar
+    </button>
+    <button onclick="openExportModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+      Calendario y Docs
+    </button>
+  </div>
+</div>
+</header>
 
-    const DAY_THEMES = [
-      { bar: 'from-blue-500 to-cyan-500', badge: 'bg-blue-50 text-blue-700 border-blue-200', border: 'border-blue-100' },
-      { bar: 'from-indigo-500 to-purple-500', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', border: 'border-indigo-100' },
-      { bar: 'from-violet-500 to-fuchsia-500', badge: 'bg-violet-50 text-violet-700 border-violet-200', border: 'border-violet-100' },
-      { bar: 'from-emerald-500 to-teal-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', border: 'border-emerald-100' },
-      { bar: 'from-amber-500 to-orange-500', badge: 'bg-amber-50 text-amber-700 border-amber-200', border: 'border-amber-100' },
-      { bar: 'from-rose-500 to-pink-500', badge: 'bg-rose-50 text-rose-700 border-rose-200', border: 'border-rose-100' },
-      { bar: 'from-sky-500 to-indigo-500', badge: 'bg-sky-50 text-sky-700 border-sky-200', border: 'border-sky-100' }
-    ];
+<main id="plannerView" class="max-w-[1440px] mx-auto px-5 py-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+  <div>
+    <h2 id="weekTitle" class="text-xl font-bold text-slate-900">Semana</h2>
+    <p class="text-xs text-slate-500 mt-0.5">Ficha completa de producción por Reel · Sincronización bidireccional Mac ↔ iPhone</p>
+  </div>
+  <div class="inline-flex items-center bg-white border border-indigo-100 rounded-lg p-1 shadow-sm self-start">
+    <button onclick="changeWeek(-1)" class="px-2.5 py-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 rounded text-xs font-bold transition">&lt;</button>
+    <button onclick="goToday()" class="px-3 py-1 text-slate-800 hover:bg-indigo-50 hover:text-indigo-700 rounded text-xs font-semibold transition">Hoy</button>
+    <button onclick="changeWeek(1)" class="px-2.5 py-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 rounded text-xs font-bold transition">&gt;</button>
+  </div>
+</div>
+<div id="daysGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start"></div>
+</main>
 
-    let weekOffset = 0;
-    let db = {};
-    let currentView = 'planner';
-    let finderFilter = 'all';
-    let activeScriptDateKey = null;
+<section id="finderView" class="hidden max-w-[1440px] mx-auto px-5 py-6">
+<div class="rounded-2xl overflow-hidden shadow-2xl border border-[#383838] bg-[#1e1e1e] text-[#e5e5e5] flex flex-col md:flex-row min-h-[680px]">
+  <aside class="w-full md:w-56 bg-[#252526]/95 border-b md:border-b-0 md:border-r border-[#363636] p-3.5 flex flex-col justify-between select-none shrink-0">
+    <div>
+      <div class="flex items-center gap-2 mb-5 px-1">
+        <span class="w-3 h-3 rounded-full bg-[#ff5f56] inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-[#27c93f] inline-block"></span>
+      </div>
+      <div class="space-y-0.5 text-[13px]">
+        <button onclick="setFinderFilter('all')" id="ff-all" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left bg-[#3a3a3c] text-white font-medium">
+          <svg class="w-4 h-4 text-[#38bdf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          Todos los guiones
+        </button>
+        <button onclick="setFinderFilter('with-script')" id="ff-with-script" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
+          <svg class="w-4 h-4 text-[#38bdf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          Con guion redactado
+        </button>
+      </div>
+      <p class="text-[11px] font-semibold text-[#8e8e93] px-2.5 mt-5 mb-1.5">Líneas Editoriales</p>
+      <div class="space-y-0.5 text-[13px]">
+        <button onclick="setFinderFilter('personal')" id="ff-personal" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
+          <svg class="w-4 h-4 text-[#38bdf8]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+          @davidalarcon2
+        </button>
+        <button onclick="setFinderFilter('agency')" id="ff-agency" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
+          <svg class="w-4 h-4 text-[#38bdf8]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+          Empordà Properties
+        </button>
+        <button onclick="setFinderFilter('ready')" id="ff-ready" class="finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]">
+          <svg class="w-4 h-4 text-[#38bdf8]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+          Listos para grabar
+        </button>
+      </div>
+    </div>
+    <div class="pt-4 border-t border-[#333333] px-1">
+      <button onclick="createNewScriptEntry()" class="w-full bg-[#323234] hover:bg-[#3e3e42] text-white text-xs font-medium py-2 px-3 rounded-lg border border-[#454549] flex items-center justify-center gap-1.5 transition">
+        <span>+ Nuevo Guion suelto</span>
+      </button>
+    </div>
+  </aside>
 
-    function autoResize(el) {
-      el.style.height = 'auto';
-      el.style.height = el.scrollHeight + 'px';
-    }
+  <div class="flex-1 flex flex-col bg-[#1e1e1e] min-w-0">
+    <div class="h-13 px-4 py-2.5 bg-[#2a2a2c] border-b border-[#383838] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="inline-flex items-center bg-[#363638] rounded-full border border-[#48484a] overflow-hidden">
+          <button onclick="closeScriptEditor()" id="finderBackBtn" class="px-2.5 py-1 text-[#9a9a9e] hover:text-white transition" title="Volver a la lista">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          <span class="w-[1px] h-4 bg-[#48484a]"></span>
+          <button disabled class="px-2.5 py-1 text-[#9a9a9e] opacity-35">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+        <h3 id="finderBreadcrumb" class="font-semibold text-[15px] text-white tracking-tight truncate">Guiones-Reels</h3>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-[#8e8e93] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input id="finderSearchInput" type="text" oninput="renderFinderList()" placeholder="Search"
+            class="bg-[#363638] text-xs text-white placeholder-[#8e8e93] pl-8 pr-3 py-1.5 rounded-full border border-[#48484a] focus:outline-none focus:border-sky-500 w-40 sm:w-52" />
+        </div>
+      </div>
+    </div>
 
-    function resizeAllTextareas() {
-      document.querySelectorAll('#daysGrid textarea').forEach(autoResize);
-    }
+    <div id="finderListContainer" class="flex-1 overflow-x-auto finder-scroll">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-[#333333] text-[11px] font-semibold text-[#9a9a9e] select-none">
+            <th class="py-2 pl-6 pr-3 border-r border-[#2e2e30]">Name <span class="text-[9px] ml-1">⌃</span></th>
+            <th class="py-2 px-3 border-r border-[#2e2e30] w-44">Fecha Reel</th>
+            <th class="py-2 px-3 border-r border-[#2e2e30] w-32">Extensión</th>
+            <th class="py-2 px-3 w-48">Línea Editorial</th>
+          </tr>
+        </thead>
+        <tbody id="finderTableBody" class="text-[13px]"></tbody>
+      </table>
+    </div>
 
-    async function syncFromClaude() {
-      try {
-        const res = await fetch('datos_planificador.json?t=' + Date.now());
-        if (res.ok) {
-          const remoteData = await res.json();
-          const localData = JSON.parse(localStorage.getItem('reel_planner_db') || '{}');
-          const merged = { ...localData };
-          for (const key of Object.keys(remoteData)) {
-            merged[key] = {
-              ...(localData[key] || {}),
-              ...remoteData[key],
-              script: remoteData[key].script || (localData[key] && localData[key].script) || ''
-            };
-          }
-          db = merged;
-          localStorage.setItem('reel_planner_db', JSON.stringify(db));
-        }
-      } catch (e) {
-        db = JSON.parse(localStorage.getItem('reel_planner_db') || '{}');
-      }
-      renderWeek();
-      if (currentView === 'finder') renderFinderList();
-    }
+    <div id="finderEditorContainer" class="hidden flex-1 flex flex-col p-5 gap-4 bg-[#1e1e1e]">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#323234]">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="editorDateBadge" class="text-xs font-mono bg-[#2d2d30] text-sky-400 px-2.5 py-0.5 rounded border border-[#3e3e42]">26/11/2026</span>
+            <span id="editorBrandBadge" class="text-xs font-medium bg-[#2d2d30] text-emerald-400 px-2.5 py-0.5 rounded border border-[#3e3e42]">Empordà Properties</span>
+          </div>
+          <input id="editorTitleInput" type="text" oninput="saveActiveScriptMeta()"
+            class="mt-1.5 bg-transparent text-lg font-bold text-white focus:outline-none w-full max-w-2xl border-b border-transparent focus:border-sky-500"
+            placeholder="Título del vídeo..." />
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="scriptStatsBadge" class="text-xs font-mono bg-[#2a2a2d] text-[#a1a1aa] px-3 py-1.5 rounded-lg border border-[#3a3a3d]">0 palabras · ~0s</div>
+          <button onclick="copyActiveScript(this)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm">Copiar guion</button>
+          <button onclick="closeScriptEditor()" class="bg-[#323234] hover:bg-[#3f3f42] text-xs font-medium text-white px-3 py-2 rounded-lg border border-[#454549] transition">Volver</button>
+        </div>
+      </div>
+      <div id="editorContextBar" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs bg-[#252527] p-3 rounded-xl border border-[#343437] text-[#cccccc]">
+        <div><span class="text-[#8e8e93] block text-[10px] uppercase font-bold">Fuente / Referencia</span><span id="ctxSource" class="line-clamp-2">-</span></div>
+        <div><span class="text-[#8e8e93] block text-[10px] uppercase font-bold">Cifras Clave</span><span id="ctxNumbers" class="line-clamp-2">-</span></div>
+        <div><span class="text-[#8e8e93] block text-[10px] uppercase font-bold">Visual de Arranque</span><span id="ctxVisual" class="line-clamp-2">-</span></div>
+      </div>
+      <div class="flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">Texto del Guion (Sincronización automática con la nube)</label>
+          <select id="editorStatusSelect" onchange="saveActiveScriptStatus(this.value)" class="bg-[#2c2c2e] text-xs text-white border border-[#454549] rounded-md px-2.5 py-1 focus:outline-none">
+            <option value="Idea / Noticia">Idea / Noticia</option>
+            <option value="Guion listo">Guion listo</option>
+            <option value="Grabado">Grabado</option>
+            <option value="Editado">Editado</option>
+            <option value="Publicado">Publicado</option>
+          </select>
+        </div>
+        <textarea id="scriptTextarea" oninput="onScriptInput()" placeholder="Pega aquí el guion generado..." class="flex-1 w-full min-h-[360px] bg-[#252526] text-[#f3f4f6] text-[15px] leading-relaxed p-5 rounded-xl border border-[#38383c] focus:border-sky-500 focus:outline-none"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
 
-    function switchView(view) {
-      currentView = view;
-      const plannerView = document.getElementById('plannerView');
-      const finderView = document.getElementById('finderView');
-      const btnP = document.getElementById('tabPlannerBtn');
-      const btnF = document.getElementById('tabFinderBtn');
+<!-- Modal Configuración Nube GitHub Gist -->
+<div id="cloudModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+  <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+    <h3 class="text-base font-bold text-slate-900">Sincronización Nube (GitHub Gist)</h3>
+    <button onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+  </div>
+  <div class="mt-4 space-y-3 text-xs">
+    <p class="text-slate-500 leading-relaxed">Introduce tu Gist ID y Token una vez en cada dispositivo (Mac e iPhone). Todos los cambios se guardarán y leerán solos sin tener el Mac encendido.</p>
+    <div>
+      <label class="block font-bold text-slate-700 mb-1">Gist ID</label>
+      <input id="inputGistId" type="text" placeholder="Ej: a1b2c3d4e5f6..." class="w-full border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs focus:outline-none focus:border-indigo-500" />
+    </div>
+    <div>
+      <label class="block font-bold text-slate-700 mb-1">GitHub Personal Access Token (permiso gist)</label>
+      <input id="inputGistToken" type="password" placeholder="ghp_... o github_pat_..." class="w-full border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs focus:outline-none focus:border-indigo-500" />
+    </div>
+    <div class="pt-2 flex justify-end gap-2">
+      <button onclick="closeCloudModal()" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Cancelar</button>
+      <button onclick="saveCloudConfig()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Guardar y Conectar</button>
+    </div>
+  </div>
+</div>
+</div>
 
-      if (view === 'planner') {
-        plannerView.classList.remove('hidden');
-        finderView.classList.add('hidden');
-        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
-        btnF.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
-        renderWeek();
-      } else {
-        plannerView.classList.add('hidden');
-        finderView.classList.remove('hidden');
-        btnF.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-xs flex items-center gap-1.5 transition';
-        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-        closeScriptEditor();
-      }
-    }
+<!-- Modal Exportación -->
+<div id="exportModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto border border-slate-200">
+  <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+    <h3 class="text-base font-bold text-slate-900">Exportar Semana a Apple Calendar y Documento</h3>
+    <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+  </div>
+  <div class="mt-4 space-y-4">
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">1. AppleScript (Eventos 19:30 - 20:00)</label>
+        <button onclick="copyText('appleScriptBox', this)" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded font-semibold">Copiar script</button>
+      </div>
+      <textarea id="appleScriptBox" rows="8" readonly class="w-full font-mono text-xs bg-slate-900 text-emerald-400 p-3 rounded-lg border border-slate-700 overflow-y-auto"></textarea>
+    </div>
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">2. Resumen Semanal Completo (Markdown)</label>
+        <button onclick="copyText('markdownBox', this)" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded font-semibold">Copiar resumen</button>
+      </div>
+      <textarea id="markdownBox" rows="7" readonly class="w-full font-mono text-xs bg-slate-50 text-slate-800 p-3 rounded-lg border border-slate-200 overflow-y-auto"></textarea>
+    </div>
+  </div>
+</div>
+</div>
 
-    function getMonday(offset) {
-      const now = new Date();
-      const day = now.getDay();
-      const diff = now.getDate() - day + (day === 0 ? -6 : 1) + (offset * 7);
-      const monday = new Date(now.setDate(diff));
-      monday.setHours(0, 0, 0, 0);
-      return monday;
-    }
+<script>
+const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const STATES = ['Idea / Noticia', 'Guion listo', 'Grabado', 'Editado', 'Publicado'];
+const BRANDS = ['Marca personal (@davidalarcon2)', 'Inmobiliaria (Empordà Properties)'];
+const DURATIONS = ['45–60s (115–145 pal.)', '30s (Píldora rápida)', '75–90s (Desarrollo)'];
+const DAY_THEMES = [
+  { bar: 'from-blue-500 to-cyan-500', badge: 'bg-blue-50 text-blue-700 border-blue-200', border: 'border-blue-100' },
+  { bar: 'from-indigo-500 to-purple-500', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', border: 'border-indigo-100' },
+  { bar: 'from-violet-500 to-fuchsia-500', badge: 'bg-violet-50 text-violet-700 border-violet-200', border: 'border-violet-100' },
+  { bar: 'from-emerald-500 to-teal-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', border: 'border-emerald-100' },
+  { bar: 'from-amber-500 to-orange-500', badge: 'bg-amber-50 text-amber-700 border-amber-200', border: 'border-amber-100' },
+  { bar: 'from-rose-500 to-pink-500', badge: 'bg-rose-50 text-rose-700 border-rose-200', border: 'border-rose-100' },
+  { bar: 'from-sky-500 to-indigo-500', badge: 'bg-sky-50 text-sky-700 border-sky-200', border: 'border-sky-100' }
+];
 
-    function formatDateKey(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
+let weekOffset = 0;
+let db = JSON.parse(localStorage.getItem('reel_planner_db') || '{}');
+let currentView = 'planner';
+let finderFilter = 'all';
+let activeScriptDateKey = null;
+let pushTimeout = null;
 
-    function formatShortDate(date) {
-      return `${date.getDate()}/${String(date.getMonth() + 1).padStart(2, '0')}`;
-    }
+function getCloudCreds() {
+  return {
+    gistId: (localStorage.getItem('planner_gist_id') || '').trim(),
+    token: (localStorage.getItem('planner_gist_token') || '').trim()
+  };
+}
 
-    function formatFullDateES(dateKey) {
-      const parts = dateKey.split('-');
-      if (parts.length !== 3) return dateKey;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
+function setCloudStatus(text, type) {
+  const el = document.getElementById('cloudStatusBadge');
+  const styles = {
+    ok: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    sync: 'bg-amber-50 text-amber-700 border-amber-200',
+    err: 'bg-rose-50 text-rose-700 border-rose-200',
+    idle: 'bg-slate-50 text-slate-600 border-slate-200'
+  };
+  el.textContent = text;
+  el.className = `cursor-pointer text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border transition ${styles[type] || styles.idle}`;
+}
 
-    function defaultCard() {
-      return {
-        title: '',
-        source: '',
-        numbers: '',
-        brand: 'Marca personal (@davidalarcon2)',
-        angle: '',
-        duration: '45–60s (115–145 pal.)',
-        visual: '',
-        script: '',
-        status: 'Idea / Noticia'
-      };
-    }
+function openCloudModal() {
+  const { gistId, token } = getCloudCreds();
+  document.getElementById('inputGistId').value = gistId;
+  document.getElementById('inputGistToken').value = token;
+  const m = document.getElementById('cloudModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
 
-    function loadDayData(dateKey) {
-      const raw = db[dateKey] || {};
-      return {
-        ...defaultCard(),
-        ...raw,
-        source: raw.source || raw.topic || ''
-      };
-    }
+function closeCloudModal() {
+  const m = document.getElementById('cloudModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
 
-    function saveDayData(dateKey, field, value) {
-      if (!db[dateKey]) db[dateKey] = defaultCard();
-      db[dateKey][field] = value;
-      if (field === 'source') db[dateKey].topic = value;
+function saveCloudConfig() {
+  const gistId = document.getElementById('inputGistId').value.trim();
+  const token = document.getElementById('inputGistToken').value.trim();
+  localStorage.setItem('planner_gist_id', gistId);
+  localStorage.setItem('planner_gist_token', token);
+  closeCloudModal();
+  pullFromCloud(true);
+}
+
+async function pullFromCloud(forceAlert = false) {
+  const { gistId, token } = getCloudCreds();
+  if (!gistId || !token) {
+    setCloudStatus('☁️ Configurar Nube', 'idle');
+    if (forceAlert) openCloudModal();
+    return;
+  }
+  setCloudStatus('☁️ Bajando...', 'sync');
+  try {
+    const res = await fetch(`https://api.github.com/gists/${gistId}?t=${Date.now()}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!res.ok) throw new Error('Error Gist ' + res.status);
+    const gist = await res.json();
+    const fileObj = gist.files['datos_planificador.json'] || Object.values(gist.files)[0];
+    if (fileObj && fileObj.content) {
+      db = JSON.parse(fileObj.content);
       localStorage.setItem('reel_planner_db', JSON.stringify(db));
     }
+    setCloudStatus('☁️ Sincronizado', 'ok');
+    renderWeek();
+    if (currentView === 'finder' && !activeScriptDateKey) renderFinderList();
+  } catch (e) {
+    setCloudStatus('☁️ Error de red', 'err');
+  }
+}
 
-    function clearDay(dateKey) {
-      delete db[dateKey];
-      localStorage.setItem('reel_planner_db', JSON.stringify(db));
-      renderWeek();
+function schedulePushToCloud() {
+  localStorage.setItem('reel_planner_db', JSON.stringify(db));
+  const { gistId, token } = getCloudCreds();
+  if (!gistId || !token) return;
+  setCloudStatus('☁️ Guardando...', 'sync');
+  clearTimeout(pushTimeout);
+  pushTimeout = setTimeout(async () => {
+    try {
+      const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: { 'datos_planificador.json': { content: JSON.stringify(db, null, 2) } } })
+      });
+      if (!res.ok) throw new Error('Error PATCH');
+      setCloudStatus('☁️ Guardado en nube', 'ok');
+    } catch (e) {
+      setCloudStatus('☁️ Error al guardar', 'err');
     }
+  }, 1200);
+}
 
-    function copyBriefForScript(dateKey, btn) {
-      const d = loadDayData(dateKey);
-      const isAgency = (d.brand || '').includes('Empordà');
-      const cta = isAgency
-        ? 'Captación / asesoramiento patrimonial → CTA a escribirnos o pasarse por la oficina de Palafrugell'
-        : 'Divulgación pura → CTA a Guardar / Compartir';
+function autoResize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+function resizeAllTextareas() { document.querySelectorAll('#daysGrid textarea').forEach(autoResize); }
 
-      const promptText = `Prepara el análisis y el guion para teleprompter de este Reel (${dateKey}):
-- Título / Gancho: ${d.title || 'Pendiente'}
-- Fuente (URL / BOE / Noticia): ${d.source || 'Pendiente'}
-- Cifras / Ejemplo clave: ${d.numbers || 'Usa un ejemplo numérico realista'}
-- Línea editorial: ${d.brand} (${cta})
-- Ángulo / Matiz: ${d.angle || 'Enfoque directo al bolsillo'}
-- Duración: ${d.duration}
-- Recurso visual de arranque: ${d.visual || 'Captura de titular de prensa en pantalla'}`;
+function switchView(view) {
+  currentView = view;
+  const plannerView = document.getElementById('plannerView');
+  const finderView = document.getElementById('finderView');
+  const btnP = document.getElementById('tabPlannerBtn');
+  const btnF = document.getElementById('tabFinderBtn');
+  if (view === 'planner') {
+    plannerView.classList.remove('hidden');
+    finderView.classList.add('hidden');
+    btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+    btnF.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+    renderWeek();
+  } else {
+    plannerView.classList.add('hidden');
+    finderView.classList.remove('hidden');
+    btnF.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-xs flex items-center gap-1.5 transition';
+    btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+    closeScriptEditor();
+  }
+}
 
-      navigator.clipboard.writeText(promptText);
-      const orig = btn.textContent;
-      btn.textContent = '✓ Copiado';
-      setTimeout(() => btn.textContent = orig, 1500);
-    }
+function getMonday(offset) {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1) + (offset * 7);
+  const monday = new Date(now.setDate(diff));
+  monday.setHours(0, 0, 0, 0);
+  return monday;
+}
 
-    function openScriptDirectly(dateKey) {
-      if (!db[dateKey]) db[dateKey] = defaultCard();
-      switchView('finder');
-      openScriptEditor(dateKey);
-    }
+function formatDateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+function formatShortDate(date) { return `${date.getDate()}/${String(date.getMonth() + 1).padStart(2, '0')}`; }
+function formatFullDateES(dateKey) {
+  const p = dateKey.split('-');
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : dateKey;
+}
 
-    function changeWeek(delta) { weekOffset += delta; renderWeek(); }
-    function goToday() { weekOffset = 0; renderWeek(); }
+function defaultCard() {
+  return { title: '', source: '', numbers: '', brand: 'Marca personal (@davidalarcon2)', angle: '', duration: '45–60s (115–145 pal.)', visual: '', script: '', status: 'Idea / Noticia' };
+}
+function loadDayData(dateKey) {
+  const raw = db[dateKey] || {};
+  return { ...defaultCard(), ...raw, source: raw.source || raw.topic || '' };
+}
+function saveDayData(dateKey, field, value) {
+  if (!db[dateKey]) db[dateKey] = defaultCard();
+  db[dateKey][field] = value;
+  if (field === 'source') db[dateKey].topic = value;
+  schedulePushToCloud();
+}
+function clearDay(dateKey) { delete db[dateKey]; schedulePushToCloud(); renderWeek(); }
 
-    function renderWeek() {
-      const monday = getMonday(weekOffset);
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
+function copyBriefForScript(dateKey, btn) {
+  const d = loadDayData(dateKey);
+  const isAgency = (d.brand || '').includes('Empordà');
+  const cta = isAgency ? 'Captación / asesoramiento patrimonial → CTA a escribirnos o pasarse por la oficina de Palafrugell' : 'Divulgación pura → CTA a Guardar / Compartir';
+  const promptText = `Prepara el análisis y el guion para teleprompter de este Reel (${dateKey}):\n- Título / Gancho: ${d.title || 'Pendiente'}\n- Fuente: ${d.source || 'Pendiente'}\n- Cifras: ${d.numbers || 'Usa un ejemplo numérico realista'}\n- Línea editorial: ${d.brand} (${cta})\n- Ángulo: ${d.angle || 'Enfoque directo al bolsillo'}\n- Duración: ${d.duration}\n- Visual: ${d.visual || 'Captura en pantalla'}`;
+  navigator.clipboard.writeText(promptText);
+  const orig = btn.textContent; btn.textContent = '✓ Copiado'; setTimeout(() => btn.textContent = orig, 1500);
+}
 
-      document.getElementById('weekTitle').textContent =
-        `Semana del ${monday.getDate()} ${MONTHS[monday.getMonth()]} - ${sunday.getDate()} ${MONTHS[sunday.getMonth()]}`;
+function openScriptDirectly(dateKey) { if (!db[dateKey]) db[dateKey] = defaultCard(); switchView('finder'); openScriptEditor(dateKey); }
+function changeWeek(delta) { weekOffset += delta; renderWeek(); }
+function goToday() { weekOffset = 0; renderWeek(); }
 
-      const grid = document.getElementById('daysGrid');
-      grid.innerHTML = '';
+function renderWeek() {
+  const monday = getMonday(weekOffset);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  document.getElementById('weekTitle').textContent = `Semana del ${monday.getDate()} ${MONTHS[monday.getMonth()]} - ${sunday.getDate()} ${MONTHS[sunday.getMonth()]}`;
+  const grid = document.getElementById('daysGrid'); grid.innerHTML = '';
 
-      for (let i = 0; i < 7; i++) {
-        const currentDate = new Date(monday);
-        currentDate.setDate(monday.getDate() + i);
-        const dateKey = formatDateKey(currentDate);
-        const data = loadDayData(dateKey);
-        const theme = DAY_THEMES[i];
-        const isAgency = (data.brand || '').includes('Empordà');
-        const hasScript = (data.script || '').trim().length > 0;
-
-        const statusColors = {
-          'Idea / Noticia': 'bg-slate-100 text-slate-700 border-slate-200',
-          'Guion listo': 'bg-amber-100 text-amber-800 border-amber-300',
-          'Grabado': 'bg-purple-100 text-purple-800 border-purple-300',
-          'Editado': 'bg-blue-100 text-blue-800 border-blue-300',
-          'Publicado': 'bg-emerald-100 text-emerald-800 border-emerald-300'
-        };
-
-        const brandBadgeColor = isAgency
-          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-          : 'bg-indigo-50 text-indigo-800 border-indigo-200';
-
-        const card = document.createElement('div');
-        card.className = `bg-white rounded-xl border ${theme.border} shadow-sm overflow-hidden flex flex-col justify-between transition hover:shadow-md`;
-        card.innerHTML = `
-          <div>
-            <div class="h-1.5 w-full bg-gradient-to-r ${theme.bar}"></div>
-            <div class="p-3.5">
-              <div class="flex items-center justify-between mb-2.5 gap-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-bold text-sm text-slate-900">${DAYS[i]}</span>
-                  <span class="text-[11px] font-semibold border ${theme.badge} px-2 py-0.5 rounded-full">${formatShortDate(currentDate)}</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="openScriptDirectly('${dateKey}')" title="Abrir o pegar guion en Finder"
-                    class="text-[11px] font-semibold ${hasScript ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-slate-700 bg-slate-100 hover:bg-slate-200'} px-2 py-0.5 rounded transition">
-                    ${hasScript ? '📄 Guion ✓' : '📄 Guion'}
-                  </button>
-                  <button onclick="copyBriefForScript('${dateKey}', this)" title="Copiar ficha lista para pedir guion" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded transition">Ficha</button>
-                  <button onclick="clearDay('${dateKey}')" class="text-slate-400 hover:text-rose-500 text-[11px] font-medium transition">×</button>
-                </div>
+  for (let i = 0; i < 7; i++) {
+    const currentDate = new Date(monday); currentDate.setDate(monday.getDate() + i);
+    const dateKey = formatDateKey(currentDate);
+    const data = loadDayData(dateKey);
+    const theme = DAY_THEMES[i];
+    const isAgency = (data.brand || '').includes('Empordà');
+    const hasScript = (data.script || '').trim().length > 0;
+    const statusColors = {
+      'Idea / Noticia': 'bg-slate-100 text-slate-700 border-slate-200',
+      'Guion listo': 'bg-amber-100 text-amber-800 border-amber-300',
+      'Grabado': 'bg-purple-100 text-purple-800 border-purple-300',
+      'Editado': 'bg-blue-100 text-blue-800 border-blue-300',
+      'Publicado': 'bg-emerald-100 text-emerald-800 border-emerald-300'
+    };
+    const brandBadgeColor = isAgency ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-indigo-50 text-indigo-800 border-indigo-200';
+    const card = document.createElement('div');
+    card.className = `bg-white rounded-xl border ${theme.border} shadow-sm overflow-hidden flex flex-col justify-between transition hover:shadow-md`;
+    card.innerHTML = `
+      <div>
+        <div class="h-1.5 w-full bg-gradient-to-r ${theme.bar}"></div>
+        <div class="p-3.5">
+          <div class="flex items-center justify-between mb-2.5 gap-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-sm text-slate-900">${DAYS[i]}</span>
+              <span class="text-[11px] font-semibold border ${theme.badge} px-2 py-0.5 rounded-full">${formatShortDate(currentDate)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openScriptDirectly('${dateKey}')" class="text-[11px] font-semibold ${hasScript ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-slate-700 bg-slate-100 hover:bg-slate-200'} px-2 py-0.5 rounded transition">${hasScript ? '📄 Guion ✓' : '📄 Guion'}</button>
+              <button onclick="copyBriefForScript('${dateKey}', this)" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded transition">Ficha</button>
+              <button onclick="clearDay('${dateKey}')" class="text-slate-400 hover:text-rose-500 text-[11px] font-medium transition">×</button>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Título / Gancho del Reel</label>
+              <textarea rows="1" oninput="autoResize(this); saveDayData('${dateKey}', 'title', this.value)" placeholder="Ej: ¿Vendes tu casa?..." class="planner-textarea w-full text-[13px] font-bold leading-snug text-slate-900 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.title || ''}</textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Línea Editorial y CTA</label>
+              <select onchange="saveDayData('${dateKey}', 'brand', this.value); renderWeek();" class="w-full text-[11px] font-semibold rounded-lg px-2 py-1.5 border focus:outline-none cursor-pointer ${brandBadgeColor}">
+                ${BRANDS.map(b => `<option value="${b}" ${data.brand === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">1. Fuente (Enlace, BOE, Sentencia)</label>
+              <textarea rows="1" oninput="autoResize(this); saveDayData('${dateKey}', 'source', this.value)" placeholder="🔗 URL noticia o BOE..." class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.source || ''}</textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Cifras / Ejemplo Clave</label>
+              <textarea rows="1" oninput="autoResize(this); saveDayData('${dateKey}', 'numbers', this.value)" placeholder="Ej: Venta 250.000 €..." class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.numbers || ''}</textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">2. Ángulo / Matiz Estratégico</label>
+              <textarea rows="1" oninput="autoResize(this); saveDayData('${dateKey}', 'angle', this.value)" placeholder="Ej: Matiz legal..." class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.angle || ''}</textarea>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">3. Duración</label>
+                <select onchange="saveDayData('${dateKey}', 'duration', this.value)" class="w-full text-[11px] font-medium text-slate-700 bg-slate-50/80 rounded-lg px-2 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none cursor-pointer">
+                  ${DURATIONS.map(dur => `<option value="${dur}" ${data.duration === dur ? 'selected' : ''}>${dur}</option>`).join('')}
+                </select>
               </div>
-
-              <div class="space-y-2.5">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Título / Gancho del Reel</label>
-                  <textarea rows="1"
-                    oninput="autoResize(this); saveDayData('${dateKey}', 'title', this.value)"
-                    placeholder="Ej: ¿Vendes tu casa? El 1/12 sube la plusvalía..."
-                    class="planner-textarea w-full text-[13px] font-bold leading-snug text-slate-900 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.title || ''}</textarea>
-                </div>
-
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Línea Editorial y CTA</label>
-                  <select onchange="saveDayData('${dateKey}', 'brand', this.value); renderWeek();"
-                    class="w-full text-[11px] font-semibold rounded-lg px-2 py-1.5 border focus:outline-none cursor-pointer ${brandBadgeColor}">
-                    ${BRANDS.map(b => `<option value="${b}" ${data.brand === b ? 'selected' : ''}>${b}</option>`).join('')}
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">1. Fuente (Enlace, BOE, Sentencia)</label>
-                  <textarea rows="1"
-                    oninput="autoResize(this); saveDayData('${dateKey}', 'source', this.value)"
-                    placeholder="🔗 URL noticia, nota REAF o BOE..."
-                    class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.source || ''}</textarea>
-                </div>
-
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Cifras / Ejemplo Clave</label>
-                  <textarea rows="1"
-                    oninput="autoResize(this); saveDayData('${dateKey}', 'numbers', this.value)"
-                    placeholder="Ej: Venta 250.000 € → +1.200 € si <17 años..."
-                    class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.numbers || ''}</textarea>
-                </div>
-
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">2. Ángulo / Matiz Estratégico</label>
-                  <textarea rows="1"
-                    oninput="autoResize(this); saveDayData('${dateKey}', 'angle', this.value)"
-                    placeholder="Ej: Desmentir automatismo (depende del Ayto)..."
-                    class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.angle || ''}</textarea>
-                </div>
-
-                <div class="grid grid-cols-1 gap-2">
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">3. Duración</label>
-                    <select onchange="saveDayData('${dateKey}', 'duration', this.value)"
-                      class="w-full text-[11px] font-medium text-slate-700 bg-slate-50/80 rounded-lg px-2 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none cursor-pointer">
-                      ${DURATIONS.map(dur => `<option value="${dur}" ${data.duration === dur ? 'selected' : ''}>${dur}</option>`).join('')}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Recurso Visual de Arranque</label>
-                    <textarea rows="1"
-                      oninput="autoResize(this); saveDayData('${dateKey}', 'visual', this.value)"
-                      placeholder="Ej: Captura Diari de Girona / Tabla BOE / MP4 9:16..."
-                      class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.visual || ''}</textarea>
-                  </div>
-                </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Recurso Visual de Arranque</label>
+                <textarea rows="1" oninput="autoResize(this); saveDayData('${dateKey}', 'visual', this.value)" placeholder="Ej: Captura titular..." class="planner-textarea w-full text-xs leading-snug text-slate-700 placeholder-slate-300 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100 focus:bg-white focus:border-indigo-400 focus:outline-none">${data.visual || ''}</textarea>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="px-3.5 pb-3.5 pt-1">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Estado</label>
+        <select onchange="saveDayData('${dateKey}', 'status', this.value); renderWeek();" class="w-full text-xs font-semibold rounded-lg px-2.5 py-1.5 border focus:outline-none cursor-pointer ${statusColors[data.status] || statusColors['Idea / Noticia']}">
+          ${STATES.map(s => `<option value="${s}" ${data.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </div>`;
+    grid.appendChild(card);
+  }
+  requestAnimationFrame(resizeAllTextareas);
+}
 
-          <div class="px-3.5 pb-3.5 pt-1">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Estado</label>
-            <select onchange="saveDayData('${dateKey}', 'status', this.value); renderWeek();"
-              class="w-full text-xs font-semibold rounded-lg px-2.5 py-1.5 border focus:outline-none cursor-pointer ${statusColors[data.status] || statusColors['Idea / Noticia']}">
-              ${STATES.map(s => `<option value="${s}" ${data.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
-          </div>
-        `;
-        grid.appendChild(card);
-      }
+function setFinderFilter(filter) {
+  finderFilter = filter;
+  document.querySelectorAll('.finder-side-btn').forEach(btn => btn.className = 'finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]');
+  const activeBtn = document.getElementById('ff-' + filter);
+  if (activeBtn) activeBtn.className = 'finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left bg-[#3a3a3c] text-white font-medium';
+  closeScriptEditor();
+}
 
-      requestAnimationFrame(resizeAllTextareas);
-    }
+function renderFinderList() {
+  const tbody = document.getElementById('finderTableBody');
+  const query = (document.getElementById('finderSearchInput').value || '').toLowerCase().trim();
+  tbody.innerHTML = '';
+  const todayKey = formatDateKey(new Date());
+  if (!db[todayKey]) db[todayKey] = defaultCard();
+  const keys = Object.keys(db).sort((a, b) => b.localeCompare(a));
+  let visibleCount = 0;
 
-    /* ==================== LÓGICA VISTA FINDER DE GUIONES ==================== */
-    function setFinderFilter(filter) {
-      finderFilter = filter;
-      document.querySelectorAll('.finder-side-btn').forEach(btn => {
-        btn.className = 'finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[#cccccc] hover:bg-[#2f2f31]';
-      });
-      const activeBtn = document.getElementById('ff-' + filter);
-      if (activeBtn) {
-        activeBtn.className = 'finder-side-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left bg-[#3a3a3c] text-white font-medium';
-      }
-      closeScriptEditor();
-    }
+  keys.forEach(dateKey => {
+    const item = loadDayData(dateKey);
+    const title = (item.title || '').trim() || 'Sin título asignado';
+    const hasScript = (item.script || '').trim().length > 0;
+    const isAgency = (item.brand || '').includes('Empordà');
+    if (finderFilter === 'with-script' && !hasScript) return;
+    if (finderFilter === 'personal' && isAgency) return;
+    if (finderFilter === 'agency' && !isAgency) return;
+    if (finderFilter === 'ready' && item.status !== 'Guion listo') return;
+    const searchable = `${dateKey} ${formatFullDateES(dateKey)} ${title} ${item.script || ''} ${item.brand || ''}`.toLowerCase();
+    if (query && !searchable.includes(query)) return;
+    const rowBg = visibleCount % 2 === 0 ? 'bg-[#1e1e1e]' : 'bg-[#262628]';
+    visibleCount++;
+    const words = hasScript ? item.script.trim().split(/\s+/).length : 0;
+    const estSec = Math.round(words / 2.4);
+    const tr = document.createElement('tr');
+    tr.className = `${rowBg} hover:bg-[#0a60fe] hover:text-white cursor-pointer transition-colors group select-none`;
+    tr.onclick = () => openScriptEditor(dateKey);
+    tr.innerHTML = `
+      <td class="py-2 pl-6 pr-3 flex items-center gap-2.5 font-medium text-white">
+        <span class="w-4 h-4 rounded-[3px] ${hasScript ? 'bg-sky-500/20 text-sky-400 border border-sky-400/40' : 'bg-white/10 text-[#9a9a9e]'} group-hover:bg-white/20 group-hover:text-white flex items-center justify-center shrink-0">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </span>
+        <span class="truncate">${formatFullDateES(dateKey)} — ${title}</span>
+      </td>
+      <td class="py-2 px-3 text-[#a1a1aa] group-hover:text-white/90 text-xs">${formatFullDateES(dateKey)}</td>
+      <td class="py-2 px-3 text-[#a1a1aa] group-hover:text-white/90 text-xs font-mono">${hasScript ? `${words} pal. (~${estSec}s)` : 'Vacío'}</td>
+      <td class="py-2 px-3 text-[#a1a1aa] group-hover:text-white/90 text-xs truncate">${isAgency ? 'Empordà Properties' : '@davidalarcon2'}</td>`;
+    tbody.appendChild(tr);
+  });
+  if (visibleCount === 0) tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-xs text-[#8e8e93]">No hay guiones en esta carpeta con el filtro actual.</td></tr>`;
+}
 
-    function renderFinderList() {
-      const tbody = document.getElementById('finderTableBody');
-      const query = (document.getElementById('finderSearchInput').value || '').toLowerCase().trim();
-      tbody.innerHTML = '';
+function openScriptEditor(dateKey) {
+  activeScriptDateKey = dateKey;
+  const data = loadDayData(dateKey);
+  const title = (data.title || '').trim() || 'Sin título';
+  document.getElementById('finderListContainer').classList.add('hidden');
+  document.getElementById('finderEditorContainer').classList.remove('hidden');
+  document.getElementById('finderBreadcrumb').textContent = `Guiones-Reels  ›  ${formatFullDateES(dateKey)} (${title})`;
+  document.getElementById('editorDateBadge').textContent = formatFullDateES(dateKey);
+  document.getElementById('editorBrandBadge').textContent = data.brand || '@davidalarcon2';
+  document.getElementById('editorTitleInput').value = data.title || '';
+  document.getElementById('editorStatusSelect').value = data.status || 'Idea / Noticia';
+  document.getElementById('scriptTextarea').value = data.script || '';
+  document.getElementById('ctxSource').textContent = data.source || 'Sin fuente vinculada';
+  document.getElementById('ctxNumbers').textContent = data.numbers || 'Sin cifras definidas';
+  document.getElementById('ctxVisual').textContent = data.visual || 'Sin recurso visual definido';
+  updateScriptCounter();
+  document.getElementById('scriptTextarea').focus();
+}
 
-      // Asegurar que hoy siempre aparezca disponible en la lista
-      const todayKey = formatDateKey(new Date());
-      if (!db[todayKey]) db[todayKey] = defaultCard();
+function closeScriptEditor() {
+  activeScriptDateKey = null;
+  document.getElementById('finderEditorContainer').classList.add('hidden');
+  document.getElementById('finderListContainer').classList.remove('hidden');
+  document.getElementById('finderBreadcrumb').textContent = 'Guiones-Reels';
+  renderFinderList();
+}
 
-      const keys = Object.keys(db).sort((a, b) => b.localeCompare(a));
-      let visibleCount = 0;
+function onScriptInput() { if (!activeScriptDateKey) return; saveDayData(activeScriptDateKey, 'script', document.getElementById('scriptTextarea').value); updateScriptCounter(); }
+function saveActiveScriptMeta() { if (!activeScriptDateKey) return; const newTitle = document.getElementById('editorTitleInput').value; saveDayData(activeScriptDateKey, 'title', newTitle); document.getElementById('finderBreadcrumb').textContent = `Guiones-Reels  ›  ${formatFullDateES(activeScriptDateKey)} (${newTitle || 'Sin título'})`; }
+function saveActiveScriptStatus(newStatus) { if (!activeScriptDateKey) return; saveDayData(activeScriptDateKey, 'status', newStatus); }
+function updateScriptCounter() { const text = (document.getElementById('scriptTextarea').value || '').trim(); const words = text ? text.split(/\s+/).length : 0; document.getElementById('scriptStatsBadge').textContent = `${words} palabras · ~${Math.round(words / 2.4)}s`; }
+function copyActiveScript(btn) { navigator.clipboard.writeText(document.getElementById('scriptTextarea').value); const orig = btn.textContent; btn.textContent = '✓ Copiado'; setTimeout(() => btn.textContent = orig, 1500); }
+function createNewScriptEntry() { const customDate = prompt('Introduce la fecha del vídeo (AAAA-MM-DD):', formatDateKey(new Date())); if (!customDate || !/^\d{4}-\d{2}-\d{2}$/.test(customDate.trim())) return; const key = customDate.trim(); if (!db[key]) db[key] = defaultCard(); schedulePushToCloud(); openScriptEditor(key); }
 
-      keys.forEach(dateKey => {
-        const item = loadDayData(dateKey);
-        const title = (item.title || '').trim() || 'Sin título asignado';
-        const hasScript = (item.script || '').trim().length > 0;
-        const isAgency = (item.brand || '').includes('Empordà');
+function openExportModal() {
+  const monday = getMonday(weekOffset);
+  let scriptLines = ['tell application "Calendar"', '  tell calendar "Casa"'];
+  let mdLines = [`# Planificación Semanal Reels (@davidalarcon2 / Empordà Properties)\n`, `| Día | Fecha | Título | Línea | Fuente | Cifras | Ángulo | Duración | Visual | Estado |`, `| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |`];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    const dateKey = formatDateKey(d);
+    const data = loadDayData(dateKey);
+    const title = (data.title || '').trim() || `Reel ${DAYS[i]} (Pendiente)`;
+    const clean = str => (str || '-').replace(/\n/g, ' ').trim();
+    mdLines.push(`| ${DAYS[i]} | ${formatShortDate(d)} | ${clean(title)} | ${clean(data.brand)} | ${clean(data.source)} | ${clean(data.numbers)} | ${clean(data.angle)} | ${clean(data.duration)} | ${clean(data.visual)} | ${data.status} |`);
+    scriptLines.push(`  set startDate_${i} to current date`, `  set year of startDate_${i} to ${d.getFullYear()}`, `  set month of startDate_${i} to ${d.getMonth() + 1}`, `  set day of startDate_${i} to ${d.getDate()}`, `  set time of startDate_${i} to (19 * 3600 + 1800)`, `  set endDate_${i} to startDate_${i} + (30 * minutes)`, `  set newEvent_${i} to make new event at end of events with properties {summary:"📲 Subir Reel: ${clean(title).replace(/"/g, '\\"')}", start date:startDate_${i}, end date:endDate_${i}}`);
+  }
+  scriptLines.push('end tell');
+  document.getElementById('appleScriptBox').value = scriptLines.join('\n');
+  document.getElementById('markdownBox').value = mdLines.join('\n');
+  const modal = document.getElementById('exportModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+}
 
-        if (finderFilter === 'with-script' && !hasScript) return;
-        if (finderFilter === 'personal' && isAgency) return;
-        if (finderFilter === 'agency' && !isAgency) return;
-        if (finderFilter === 'ready' && item.status !== 'Guion listo') return;
+function closeExportModal() { const modal = document.getElementById('exportModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+function copyText(elementId, btn) { const el = document.getElementById(elementId); el.select(); navigator.clipboard.writeText(el.value); const orig = btn.textContent; btn.textContent = '¡Copiado!'; setTimeout(() => btn.textContent = orig, 1500); }
 
-        const searchable = `${dateKey} ${formatFullDateES(dateKey)} ${title} ${item.script || ''} ${item.brand || ''}`.toLowerCase();
-        if (query && !searchable.includes(query)) return;
-
-        const rowBg = visibleCount % 2 === 0 ? 'bg-[#1e1e1e]' : 'bg-[#262628]';
-        visibleCount++;
-
-        const words = hasScript ? item.script.trim().split(/\s+/).length : 0;
-        const estSec = Math.round(words / 2.4);
-
-        const tr = document.createElement('tr');
-        tr.className = `${rowBg} hover:bg-[#0a60fe] hover:text-white cursor-pointer transition-colors group select-none`;
-        tr.onclick = () => openScriptEditor(dateKey);
-        tr.innerHTML = `
-          <td class="py-2 pl-6 pr-3 flex items-center gap-2.5 font-medium text-white">
-            <span class="w-4 h-4 rounded-[3px] ${hasScript ? 'bg-sky-500/20 text-sky-400 border border-sky-400/40' : 'bg-white/10 text-[#9a9a9e]'} group-hover:bg-white/20 group-hover:text-white flex items-center justify-center shrink-0">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            </span>
-            <span class="truncate">${formatFullDateES(dateKey)} — ${title}</span>
-          </td>
-          <td class="py-2 px-3 text-[#a1a1aa] group-hover:text-white/90 text-xs">${formatFullDateES(dateKey)}</td>
-          <td class="py-2 px-3 text-[#a1a1aa] group-hover:text-white/90 text-xs font-mono">${hasScript ? `${words} pal. (~${estSec}s)` : 'Vacío'}</td>
-          <td class="py-2 px-3 text-[#a1a1aa] group-hover:text-white/90 text-xs truncate">${isAgency ? 'Empordà Properties' : '@davidalarcon2'}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      if (visibleCount === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-xs text-[#8e8e93]">No hay guiones en esta carpeta con el filtro actual.</td></tr>`;
-      }
-    }
-
-    function openScriptEditor(dateKey) {
-      activeScriptDateKey = dateKey;
-      const data = loadDayData(dateKey);
-      const title = (data.title || '').trim() || 'Sin título';
-
-      document.getElementById('finderListContainer').classList.add('hidden');
-      document.getElementById('finderEditorContainer').classList.remove('hidden');
-      document.getElementById('finderBreadcrumb').textContent = `Guiones-Reels  ›  ${formatFullDateES(dateKey)} (${title})`;
-
-      document.getElementById('editorDateBadge').textContent = formatFullDateES(dateKey);
-      document.getElementById('editorBrandBadge').textContent = data.brand || '@davidalarcon2';
-      document.getElementById('editorTitleInput').value = data.title || '';
-      document.getElementById('editorStatusSelect').value = data.status || 'Idea / Noticia';
-      document.getElementById('scriptTextarea').value = data.script || '';
-
-      document.getElementById('ctxSource').textContent = data.source || 'Sin fuente vinculada';
-      document.getElementById('ctxNumbers').textContent = data.numbers || 'Sin cifras definidas';
-      document.getElementById('ctxVisual').textContent = data.visual || 'Sin recurso visual definido';
-
-      updateScriptCounter();
-      document.getElementById('scriptTextarea').focus();
-    }
-
-    function closeScriptEditor() {
-      activeScriptDateKey = null;
-      document.getElementById('finderEditorContainer').classList.add('hidden');
-      document.getElementById('finderListContainer').classList.remove('hidden');
-      document.getElementById('finderBreadcrumb').textContent = 'Guiones-Reels';
-      renderFinderList();
-    }
-
-    function onScriptInput() {
-      if (!activeScriptDateKey) return;
-      const val = document.getElementById('scriptTextarea').value;
-      saveDayData(activeScriptDateKey, 'script', val);
-      updateScriptCounter();
-    }
-
-    function saveActiveScriptMeta() {
-      if (!activeScriptDateKey) return;
-      const newTitle = document.getElementById('editorTitleInput').value;
-      saveDayData(activeScriptDateKey, 'title', newTitle);
-      document.getElementById('finderBreadcrumb').textContent = `Guiones-Reels  ›  ${formatFullDateES(activeScriptDateKey)} (${newTitle || 'Sin título'})`;
-    }
-
-    function saveActiveScriptStatus(newStatus) {
-      if (!activeScriptDateKey) return;
-      saveDayData(activeScriptDateKey, 'status', newStatus);
-    }
-
-    function updateScriptCounter() {
-      const text = (document.getElementById('scriptTextarea').value || '').trim();
-      const words = text ? text.split(/\s+/).length : 0;
-      const seconds = Math.round(words / 2.4);
-      document.getElementById('scriptStatsBadge').textContent = `${words} palabras · ~${seconds}s`;
-    }
-
-    function copyActiveScript(btn) {
-      const text = document.getElementById('scriptTextarea').value;
-      navigator.clipboard.writeText(text);
-      const orig = btn.textContent;
-      btn.textContent = '✓ Guion copiado';
-      setTimeout(() => btn.textContent = orig, 1500);
-    }
-
-    function createNewScriptEntry() {
-      const customDate = prompt('Introduce la fecha del vídeo (AAAA-MM-DD):', formatDateKey(new Date()));
-      if (!customDate || !/^\d{4}-\d{2}-\d{2}$/.test(customDate.trim())) return;
-      const key = customDate.trim();
-      if (!db[key]) db[key] = defaultCard();
-      localStorage.setItem('reel_planner_db', JSON.stringify(db));
-      openScriptEditor(key);
-    }
-
-    function openExportModal() {
-      const monday = getMonday(weekOffset);
-      let scriptLines = ['tell application "Calendar"', '  tell calendar "Casa"'];
-      let mdLines = [`# Planificación Semanal Reels (@davidalarcon2 / Empordà Properties)\n`, `| Día | Fecha | Título | Línea | Fuente | Cifras | Ángulo | Duración | Visual | Estado |`, `| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |`];
-
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + i);
-        const dateKey = formatDateKey(d);
-        const data = loadDayData(dateKey);
-        const title = (data.title || '').trim() || `Reel ${DAYS[i]} (Pendiente)`;
-        const clean = str => (str || '-').replace(/\n/g, ' ').trim();
-
-        mdLines.push(`| ${DAYS[i]} | ${formatShortDate(d)} | ${clean(title)} | ${clean(data.brand)} | ${clean(data.source)} | ${clean(data.numbers)} | ${clean(data.angle)} | ${clean(data.duration)} | ${clean(data.visual)} | ${data.status} |`);
-
-        scriptLines.push(`  set startDate_${i} to current date`);
-        scriptLines.push(`  set year of startDate_${i} to ${d.getFullYear()}`);
-        scriptLines.push(`  set month of startDate_${i} to ${d.getMonth() + 1}`);
-        scriptLines.push(`  set day of startDate_${i} to ${d.getDate()}`);
-        scriptLines.push(`  set time of startDate_${i} to (19 * 3600 + 1800)`);
-        scriptLines.push(`  set endDate_${i} to startDate_${i} + (30 * minutes)`);
-        scriptLines.push(`  set newEvent_${i} to make new event at end of events with properties {summary:"📲 Subir Reel: ${clean(title).replace(/"/g, '\\"')}", start date:startDate_${i}, end date:endDate_${i}, description:"Línea: ${clean(data.brand)} | Fuente: ${clean(data.source)} | Visual: ${clean(data.visual)}"}`);
-        scriptLines.push(`  tell newEvent_${i} to make new display alarm at end of display alarms with properties {trigger interval:0}`);
-      }
-
-      scriptLines.push('end tell');
-      document.getElementById('appleScriptBox').value = scriptLines.join('\n');
-      document.getElementById('markdownBox').value = mdLines.join('\n');
-
-      const modal = document.getElementById('exportModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeExportModal() {
-      const modal = document.getElementById('exportModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function copyText(elementId, btn) {
-      const el = document.getElementById(elementId);
-      el.select();
-      navigator.clipboard.writeText(el.value);
-      const orig = btn.textContent;
-      btn.textContent = '¡Copiado!';
-      setTimeout(() => btn.textContent = orig, 1500);
-    }
-
-    window.addEventListener('resize', resizeAllTextareas);
-    syncFromClaude();
-  </script>
+window.addEventListener('resize', resizeAllTextareas);
+renderWeek();
+pullFromCloud(false);
+</script>
 </body>
 </html>
